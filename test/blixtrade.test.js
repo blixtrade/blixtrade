@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Readable, Writable } from 'node:stream';
 import { TOOLS, filterTools, checkRug, getGas, screenTokens, checkWallet, getPerps, buildMcpTools, handleJsonRpc, startMcpServer } from '../index.js';
 import { run, toCsv } from '../bin/blixtrade.js';
+import { EVM_CHAINS, resolveEvmChain } from '../lib/tools.js';
 
 const mockRes = (body, ok = true, status = 200) => ({
   ok,
@@ -164,4 +165,13 @@ test('checkRug ignores DEX pairs from other chains when the requested chain has 
   assert.equal(res.priceUsd, null);
   assert.equal(res.marketCapUsd, null);
   assert.ok(res.flags.includes('WARN: No DEX liquidity indexed'));
+});
+
+test('resolveEvmChain resolves Linea, Blast, Sonic, and Monad by key and chain id', () => {
+  for (const [key, id] of [['linea', 59144], ['blast', 81457], ['sonic', 146], ['monad', 143]]) {
+    assert.equal(resolveEvmChain(key)?.id, id);
+    assert.equal(resolveEvmChain(String(id))?.key, key);
+    assert.ok(EVM_CHAINS[key].rpc.startsWith('https://'));
+    assert.equal(EVM_CHAINS[key].dexId, key);
+  }
 });
