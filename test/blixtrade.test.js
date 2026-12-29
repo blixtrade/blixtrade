@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Readable, Writable } from 'node:stream';
 import { TOOLS, filterTools, checkRug, getGas, screenTokens, checkWallet, getPerps, buildMcpTools, handleJsonRpc, startMcpServer } from '../index.js';
 import { run, toCsv } from '../bin/blixtrade.js';
+import { EVM_CHAINS, resolveEvmChain } from '../lib/tools.js';
 
 const mockRes = (body, ok = true, status = 200) => ({
   ok,
@@ -151,4 +152,13 @@ test('CLI tools --csv and gas --csv work offline', async () => {
 
 test('CLI rejects --json together with --csv', async () => {
   await assert.rejects(run(['tools', '--json', '--csv'], { log: () => {} }), /either --json or --csv/);
+});
+
+test('resolveEvmChain resolves Linea, Blast, Sonic, and Monad by key and chain id', () => {
+  for (const [key, id] of [['linea', 59144], ['blast', 81457], ['sonic', 146], ['monad', 143]]) {
+    assert.equal(resolveEvmChain(key)?.id, id);
+    assert.equal(resolveEvmChain(String(id))?.key, key);
+    assert.ok(EVM_CHAINS[key].rpc.startsWith('https://'));
+    assert.equal(EVM_CHAINS[key].dexId, key);
+  }
 });
