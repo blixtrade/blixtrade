@@ -154,6 +154,19 @@ test('CLI rejects --json together with --csv', async () => {
   await assert.rejects(run(['tools', '--json', '--csv'], { log: () => {} }), /either --json or --csv/);
 });
 
+test('checkRug ignores DEX pairs from other chains when the requested chain has no pair', async () => {
+  const fetchImpl = async (url) => url.includes('dexscreener')
+    ? mockRes({ pairs: [{ chainId: 'ethereum', liquidity: { usd: 50000 }, priceUsd: '2', marketCap: 100000 }] })
+    : mockRes({ result: {} });
+
+  const res = await checkRug('0x1111111111111111111111111111111111111111', { chain: 'base', fetchImpl });
+  assert.equal(res.chain, 'base');
+  assert.equal(res.liquidityUsd, null);
+  assert.equal(res.priceUsd, null);
+  assert.equal(res.marketCapUsd, null);
+  assert.ok(res.flags.includes('WARN: No DEX liquidity indexed'));
+});
+
 test('resolveEvmChain resolves Linea, Blast, Sonic, and Monad by key and chain id', () => {
   for (const [key, id] of [['linea', 59144], ['blast', 81457], ['sonic', 146], ['monad', 143]]) {
     assert.equal(resolveEvmChain(key)?.id, id);
