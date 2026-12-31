@@ -70,6 +70,21 @@ test('screenTokens filters by chain and minLiquidity', async () => {
   assert.equal(rows[0].symbol, 'A');
 });
 
+test('screenTokens resolves chain aliases before filtering trending boosts', async () => {
+  const fetchImpl = async (url) => {
+    if (url.includes('/token-boosts/')) return mockRes([
+      { chainId: 'ethereum', tokenAddress: 'other' },
+      { chainId: 'bsc', tokenAddress: 'target' },
+    ]);
+    assert.ok(url.endsWith('/tokens/target'));
+    return mockRes({ pairs: [{ chainId: 'bsc', baseToken: { address: 'target' } }] });
+  };
+  for (const chain of ['bnb', 'bsc', '56']) {
+    const rows = await screenTokens({ chain, fetchImpl });
+    assert.deepEqual(rows.map((row) => row.address), ['target'], chain);
+  }
+});
+
 test('checkWallet reads Solana balance offline', async () => {
   const fetchImpl = async () => mockRes({ jsonrpc: '2.0', id: 1, result: { value: 2500000000 } });
   const res = await checkWallet('So11111111111111111111111111111111111111112', { fetchImpl });
