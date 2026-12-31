@@ -1,6 +1,6 @@
 {
   "name": "blixtrade",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "All-in-one zero-dependency crypto CLI & unified MCP server: 16-chain rug scanner, 10-chain EVM gas tracker, DEX screener, multi-chain wallet scanner, Hyperliquid perps & 45+ Blix Trade OSS tools.",
   "type": "module",
   "main": "./index.js",
